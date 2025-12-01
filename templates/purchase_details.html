@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Details{% endblock %}
+
+{% block content %}
+<h1>Purchase Details - {{ purchase.purchase_id }}</h1>
+
+<div class="form-group">
+    <label>Customer Email:</label>
+    <input type="email" value="{{ purchase.customer_email }}" readonly>
+</div>
+
+<h3>Items Purchased</h3>
+{% if purchase.items %}
+<table>
+    <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Purchase Price</th>
+            <th>Tax %</th>
+            <th>Tax Payable</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in purchase.items %}
+        <tr>
+            <td>{{ item.product_id }}</td>
+            <td>${{ "%.2f"|format(item.unit_price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "%.2f"|format(item.purchase_price) }}</td>
+            <td>{{ "%.1f"|format(item.tax_percentage) }}%</td>
+            <td>${{ "%.2f"|format(item.tax_payable) }}</td>
+            <td>${{ "%.2f"|format(item.total_price) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No items found for this purchase.</p>
+{% endif %}
+
+<div class="summary">
+    <p><strong>Total price without tax:</strong> ${{ "%.2f"|format(purchase.total_without_tax) }}</p>
+    <p><strong>Total tax payable:</strong> ${{ "%.2f"|format(purchase.total_tax) }}</p>
+    <p><strong>Net price:</strong> ${{ "%.2f"|format(purchase.net_price) }}</p>
+    <p><strong>Rounded down value:</strong> ${{ "%.2f"|format(purchase.rounded_price) }}</p>
+    <p><strong>Cash paid:</strong> ${{ "%.2f"|format(purchase.cash_paid) }}</p>
+    <p><strong>Balance:</strong> ${{ "%.2f"|format(purchase.balance) }}</p>
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="/purchase-history/{{ purchase.customer_email }}">Back to History</a> |
+    <a href="/">New Bill</a>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Billing Page - Step 1{% endblock %}
+
+{% block content %}
+<h1>Billing Page</h1>
+
+<form method="post" action="/generate-bill">
+    <div class="form-group">
+        <label for="customer_email">Customer Email:</label>
+        <input type="email" id="customer_email" name="customer_email" required>
+    </div>
+
+    <h3>Bill Section</h3>
+    <div id="products-container">
+        <div class="product-row">
+            <input type="text" name="products[0][product_id]" placeholder="Product ID" required>
+            <input type="number" name="products[0][quantity]" placeholder="Quantity" min="1" required>
+        </div>
+    </div>
+    
+    <button type="button" onclick="addProductRow()">Add Product</button>
+
+    <hr>
+
+    <h3>Denominations Available</h3>
+    <div class="denomination-section">
+        {% for value, count in denominations.items() %}
+        <div class="form-group">
+            <label for="denominations_{{ value }}">{{ value }}:</label>
+            <input type="number" id="denominations_{{ value }}" name="denominations[{{ value }}]" 
+                   value="{{ count }}" min="0" required>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="form-group">
+        <label for="cash_paid">Cash paid by customer:</label>
+        <input type="number" id="cash_paid" name="cash_paid" step="0.01" min="0" required>
+    </div>
+
+    <button type="submit">Generate Bill</button>
+</form>
+
+<script>
+    let productCount = 1;
+    
+    function addProductRow() {
+        const container = document.getElementById('products-container');
+        const newRow = document.createElement('div');
+        newRow.className = 'product-row';
+        newRow.innerHTML = `
+            <input type="text" name="products[${productCount}][product_id]" placeholder="Product ID" required>
+            <input type="number" name="products[${productCount}][quantity]" placeholder="Quantity" min="1" required>
+        `;
+        container.appendChild(newRow);
+        productCount++;
+    }
+</script>
+{% endblock %}

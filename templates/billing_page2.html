@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Billing Page - Step 2{% endblock %}
+
+{% block content %}
+<h1>Billing Page</h1>
+
+<div class="form-group">
+    <label>Customer Email:</label>
+    <input type="email" value="{{ purchase_data.customer_email }}" readonly>
+</div>
+
+<h3>Bill Summary</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Purchase Price</th>
+            <th>Tax %</th>
+            <th>Tax Payable</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in purchase_items %}
+        <tr>
+            <td>{{ item.product_id }}</td>
+            <td>${{ "%.2f"|format(item.unit_price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "%.2f"|format(item.purchase_price) }}</td>
+            <td>{{ "%.1f"|format(item.tax_percentage) }}%</td>
+            <td>${{ "%.2f"|format(item.tax_payable) }}</td>
+            <td>${{ "%.2f"|format(item.total_price) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- THIS IS THE MISSING SUMMARY SECTION -->
+<div class="summary">
+    <p><strong>Total price without tax:</strong> ${{ "%.2f"|format(purchase_data.total_without_tax) }}</p>
+    <p><strong>Total tax payable:</strong> ${{ "%.2f"|format(purchase_data.total_tax) }}</p>
+    <p><strong>Net price of the purchased items:</strong> ${{ "%.2f"|format(purchase_data.net_price) }}</p>
+    <p><strong>Rounded down value:</strong> ${{ "%.2f"|format(purchase_data.rounded_price) }}</p>
+    <p><strong>Cash paid:</strong> ${{ "%.2f"|format(purchase_data.cash_paid) }}</p>
+    <p><strong>Balance payable to customer:</strong> ${{ "%.2f"|format(purchase_data.balance) }}</p>
+</div>
+
+<h3>Balance Denomination:</h3>
+<div class="denomination-section">
+    {% for value, count in balance_denominations.items() %}
+    <div class="form-group">
+        <label>{{ value }}:</label>
+        <input type="number" value="{{ count }}" readonly>
+    </div>
+    {% else %}
+    <p>No denominations needed or insufficient denominations available.</p>
+    {% endfor %}
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="/purchase-history/{{ purchase_data.customer_email }}">View Purchase History</a> |
+    <a href="/">New Bill</a>
+</div>
+
+<div style="margin-top: 30px; padding: 15px; background: #e9f7fe; border-radius: 5px;">
+    <p><strong>Note:</strong> An email receipt has been sent to {{ purchase_data.customer_email }} (simulated)</p>
+</div>
+{% endblock %}

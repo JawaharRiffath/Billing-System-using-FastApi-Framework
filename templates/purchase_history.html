@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase History{% endblock %}
+
+{% block content %}
+<h1>Purchase History for {{ email }}</h1>
+
+{% if purchases %}
+<table>
+    <thead>
+        <tr>
+            <th>Purchase ID</th>
+            <th>Date</th>
+            <th>Total Amount</th>
+            <th>Cash Paid</th>
+            <th>Balance</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for purchase in purchases %}
+        <tr>
+            <td>{{ purchase.purchase_id }}</td>
+            <td>{{ purchase.created_at }}</td>
+            <td>${{ "%.2f"|format(purchase.net_price) }}</td>
+            <td>${{ "%.2f"|format(purchase.cash_paid) }}</td>
+            <td>${{ "%.2f"|format(purchase.balance) }}</td>
+            <td>
+                <a href="/purchase-details/{{ purchase.id }}">View Details</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No purchases found for this email.</p>
+{% endif %}
+
+<div style="margin-top: 20px;">
+    <a href="/">Back to Billing</a>
+</div>
+{% endblock %}
